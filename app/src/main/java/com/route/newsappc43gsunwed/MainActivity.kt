@@ -5,7 +5,8 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,9 +16,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.intl.Locale
+import androidx.core.os.LocaleListCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -34,74 +40,98 @@ import com.route.newsappc43gsunwed.utils.NewsDrawer
 import com.route.newsappc43gsunwed.utils.NewsTopAppBar
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NewsAppC43GSunWedTheme {
-                NewsApp(modifier = Modifier.fillMaxSize())
+            var isDarkTheme by remember { mutableStateOf(false) }
+            NewsAppC43GSunWedTheme(darkTheme = isDarkTheme) {
+                NewsApp(
+                    modifier = Modifier.fillMaxSize(),
+                    isDarkTheme = isDarkTheme,
+                    onThemeChange = { isDarkTheme = !isDarkTheme },
+                    onLanguageChange = { language ->
+                        val locale = when (language) {
+                            "العربية" -> Locale("ar")
+                            else -> Locale("en")
+                        }
+                        AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(
+                                locale.language
+                            )
+                        )
+                    }
+                )
             }
         }
     }
-}
 
-@Composable
-fun NewsApp(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
-    val currentBackStackEntryState by navController.currentBackStackEntryAsState()
-    val drawerState = rememberDrawerState(DrawerValue.Open)
-    val scope = rememberCoroutineScope()
-    ModalNavigationDrawer(
-        drawerContent = {
-            NewsDrawer(
-                modifier = Modifier,
-                drawerState = drawerState,
-                navController = navController
-            )
-        },
-        drawerState = drawerState
+    @Composable
+    fun NewsApp(
+        modifier: Modifier = Modifier,
+        onLanguageChange: (String) -> Unit,
+        isDarkTheme: Boolean,
+        onThemeChange: () -> Unit
     ) {
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            topBar = {
-                Log.e(
-                    "NAV",
-                    "NewsApp: Navigation Route ->  ${currentBackStackEntryState?.destination?.route}"
+        val navController = rememberNavController()
+        val currentBackStackEntryState by navController.currentBackStackEntryAsState()
+        val drawerState = rememberDrawerState(DrawerValue.Open)
+        val scope = rememberCoroutineScope()
+        ModalNavigationDrawer(
+            drawerContent = {
+                NewsDrawer(
+                    modifier = Modifier,
+                    drawerState = drawerState,
+                    navController = navController,
+                    onThemeChange = onThemeChange,
+                    isDarkTheme = isDarkTheme,
+                    onLanguageChange = onLanguageChange
                 )
-                if (currentBackStackEntryState?.destination?.route != SplashDestination::class.qualifiedName)
-                    NewsTopAppBar(
-                        modifier = Modifier.fillMaxWidth(),
-                        stringResource(R.string.home)
-                    ) {
-                        scope.launch {
-                            drawerState.open() // Kotlin Coroutines
-                        }
-                    }
-            }) {
-            NavHost(
-                navController = navController,
-                startDestination = SplashDestination,
-                modifier = Modifier
-                    .padding(it)
-                    .fillMaxSize()
-
-            ) {
-                //composable<HomeDestination>
-                //composable<LoginDestination>
-                //composable<CategoriesDestination>
-                composable<SplashDestination> {
-                    SplashScreenContent(navController = navController)
-                }
-                composable<CategoriesDestination> {
-                    CategoriesScreen(navController = navController)
-                }
-                composable<NewsDestination> { backStackEntry ->
-                    val newsDestination = backStackEntry.toRoute<NewsDestination>()
-                    NewsScreen(
-                        categoryApiId = newsDestination.categoryApiId,
-                        navController = navController,
+            },
+            drawerState = drawerState
+        ) {
+            Scaffold(
+                modifier = modifier.fillMaxSize(),
+                topBar = {
+                    Log.e(
+                        "NAV",
+                        "NewsApp: Navigation Route ->  ${currentBackStackEntryState?.destination?.route}"
                     )
+                    if (currentBackStackEntryState?.destination?.route != SplashDestination::class.qualifiedName)
+                        NewsTopAppBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            stringResource(R.string.home)
+                        ) {
+                            scope.launch {
+                                drawerState.open() // Kotlin Coroutines
+                            }
+                        }
+                }) {
+                NavHost(
+                    navController = navController,
+                    startDestination = SplashDestination,
+                    modifier = Modifier
+                        .padding(it)
+                        .fillMaxSize()
+
+                ) {
+                    //composable<HomeDestination>
+                    //composable<LoginDestination>
+                    //composable<CategoriesDestination>
+                    composable<SplashDestination> {
+                        SplashScreenContent(navController = navController)
+                    }
+                    composable<CategoriesDestination> {
+                        CategoriesScreen(navController = navController)
+                    }
+                    composable<NewsDestination> { backStackEntry ->
+                        val newsDestination = backStackEntry.toRoute<NewsDestination>()
+                        NewsScreen(
+                            categoryApiId = newsDestination.categoryApiId,
+                            navController = navController,
+                        )
+                    }
                 }
             }
         }
