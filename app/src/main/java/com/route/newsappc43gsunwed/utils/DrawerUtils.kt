@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -14,7 +16,11 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
@@ -34,14 +40,18 @@ import kotlinx.coroutines.launch
 fun NewsDrawer(
     modifier: Modifier = Modifier,
     navController: NavHostController,
-    drawerState: DrawerState
+    drawerState: DrawerState,
+    isDarkTheme: Boolean = false,
+    onThemeChange: () -> Unit = {},
+    onLanguageChange: (String) -> Unit = {}
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
+    var isLanguageExpanded by remember { mutableStateOf(false) }
+    val languages = listOf("English", "العربية")
     ModalDrawerSheet(
         modifier = modifier.fillMaxWidth(0.7F),
         drawerState = drawerState,
-
         drawerContainerColor = colorScheme.background,
         drawerContentColor = colorScheme.onBackground,
         drawerShape = RectangleShape
@@ -73,7 +83,8 @@ fun NewsDrawer(
         NewsNavigationItem(
             modifier = Modifier,
             titleResId = R.string.theme,
-            imageResId = R.drawable.ic_theme
+            imageResId = R.drawable.ic_theme,
+            onClick = {onThemeChange()}
         )
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth(),
@@ -84,8 +95,32 @@ fun NewsDrawer(
         NewsNavigationItem(
             modifier = Modifier,
             titleResId = R.string.language,
-            imageResId = R.drawable.ic_language
+            imageResId = R.drawable.ic_language,
+            onClick = {isLanguageExpanded = !isLanguageExpanded}
+
         )
+        DropdownMenu(
+            expanded = isLanguageExpanded,
+            onDismissRequest = { isLanguageExpanded = false },
+            modifier = Modifier.background(colorScheme.background)
+        ) {
+            languages.forEach { language ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = language,
+                            color = colorScheme.onBackground,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.W600
+                        )
+                    },
+                    onClick = {
+                        onLanguageChange(language)
+                        isLanguageExpanded = false
+                    }
+                )
+            }
+        }
     }
 }
 

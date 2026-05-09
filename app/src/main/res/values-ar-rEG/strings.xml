@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_app">تطبيق الأخبار</string>
+    <string name="navigate_to_home">الصفحة الرئيسية</string>
+    <string name="theme">المظهر</string>
+    <string name="language">اللغة</string>
+    <string name="home">الرئيسية</string>
+    <string name="view_all">عرض الكل</string>
+    <string name="general">عام</string>
+    <string name="business">أعمال</string>
+    <string name="sports">رياضة</string>
+    <string name="technology">تكنولوجيا</string>
+    <string name="entertainment">ترفيه</string>
+    <string name="health">صحة</string>
+    <string name="science">علوم</string>
+</resources>
